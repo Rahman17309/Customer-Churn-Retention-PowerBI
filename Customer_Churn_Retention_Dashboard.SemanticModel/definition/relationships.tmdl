@@ -1,0 +1,25 @@
+relationship 90d24658-293e-417e-9ff2-e37df7438fa0
+	fromColumn: fact_subscription.MonthStart
+	toColumn: dim_date.Date
+
+relationship 3d25533c-ac91-45b7-933e-7d4b4e9f656c
+	fromColumn: fact_subscription.CustomerID
+	toColumn: dim_customer.CustomerID
+
+relationship b28a04bb-62b5-44f0-84d7-aa2ec004dd05
+	fromColumn: fact_subscription.PlanID
+	toColumn: dim_plan.PlanID
+
+relationship 61892b1f-3db8-4c8c-b094-e42debca69b0
+	fromColumn: fact_tickets.TicketDate
+	toColumn: dim_date.Date
+
+relationship a017ae42-8b9b-468f-b0f9-87b76ce14596
+	fromColumn: fact_tickets.CustomerID
+	toColumn: dim_customer.CustomerID
+
+relationship b27658d0-f583-4cc5-aa81-09f555a25e8a
+	isActive: false
+	fromColumn: dim_customer.ChurnDate
+	toColumn: dim_date.Date
+

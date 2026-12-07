@@ -1,0 +1,5 @@
+PlanID,PlanName,SpeedMbps,ListPrice
+1,Basic 100 Mbps,100,499
+2,Standard 200 Mbps,200,699
+3,Premium 500 Mbps,500,999
+4,Gigabit 1 Gbps,1000,1499

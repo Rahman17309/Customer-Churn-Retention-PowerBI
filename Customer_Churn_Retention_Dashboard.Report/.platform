@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "Customer_Churn_Retention_Dashboard"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "55ce2316-a502-43a4-b5f5-a1c1f8fa0495"
+  }
+}

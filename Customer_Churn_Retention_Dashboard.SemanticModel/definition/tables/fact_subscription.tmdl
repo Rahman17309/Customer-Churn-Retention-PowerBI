@@ -1,0 +1,101 @@
+table fact_subscription
+	lineageTag: 3bf4fdd7-a94b-4b35-8cfb-aae0f3f94ac2
+
+	column MonthStart
+		dataType: dateTime
+		formatString: dd-mmm-yyyy
+		lineageTag: c887948f-323c-4456-aee4-eb0c2021a0db
+		summarizeBy: none
+		sourceColumn: MonthStart
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column CustomerID
+		dataType: string
+		lineageTag: 037a150d-0f53-4d68-b457-881c4851911b
+		summarizeBy: none
+		sourceColumn: CustomerID
+
+	column PlanID
+		dataType: int64
+		lineageTag: 9183044a-ca34-4209-9c82-3fce38ae6d33
+		summarizeBy: none
+		sourceColumn: PlanID
+
+	column MRR
+		dataType: double
+		formatString: \₹#,0.00
+		lineageTag: db5c0afa-a609-4668-a26e-36bfd04ceac5
+		summarizeBy: none
+		sourceColumn: MRR
+
+	column TenureMonths
+		dataType: int64
+		formatString: 0
+		lineageTag: e2124288-a78f-4452-a663-7bd1c51448df
+		summarizeBy: none
+		sourceColumn: TenureMonths
+
+	column Tickets3M
+		dataType: int64
+		formatString: 0
+		lineageTag: 5c500315-d895-46b1-a666-6e75657dee5f
+		summarizeBy: none
+		sourceColumn: Tickets3M
+
+	column DaysLate
+		dataType: int64
+		formatString: 0
+		lineageTag: af173a33-1581-46bd-aa23-d677200f0dec
+		summarizeBy: none
+		sourceColumn: DaysLate
+
+	column Churned
+		dataType: int64
+		formatString: 0
+		lineageTag: 6896c127-af82-4e12-ad54-8835836d8259
+		summarizeBy: none
+		sourceColumn: Churned
+
+	column 'Tenure Band' = SWITCH ( TRUE (), fact_subscription[TenureMonths] <= 2, "0-3 months", fact_subscription[TenureMonths] <= 5, "4-6 months", fact_subscription[TenureMonths] <= 11, "7-12 months", fact_subscription[TenureMonths] <= 23, "1-2 years", "2+ years" )
+		dataType: string
+		lineageTag: 7d94dc0a-cdaf-45fc-b05e-8ff25fa271dd
+		summarizeBy: none
+		sortByColumn: 'Tenure Band Order'
+
+	column 'Tenure Band Order' = SWITCH ( TRUE (), fact_subscription[TenureMonths] <= 2, 1, fact_subscription[TenureMonths] <= 5, 2, fact_subscription[TenureMonths] <= 11, 3, fact_subscription[TenureMonths] <= 23, 4, 5 )
+		dataType: int64
+		isHidden
+		lineageTag: 074d9bb0-1986-41b2-bb7e-42368567798a
+		summarizeBy: none
+
+	column 'Ticket Band' = SWITCH ( TRUE (), fact_subscription[Tickets3M] = 0, "No tickets", fact_subscription[Tickets3M] <= 2, "1-2 tickets", "3+ tickets" )
+		dataType: string
+		lineageTag: b5096183-8102-4b70-be57-dedd087996b2
+		summarizeBy: none
+		sortByColumn: 'Ticket Band Order'
+
+	column 'Ticket Band Order' = SWITCH ( TRUE (), fact_subscription[Tickets3M] = 0, 1, fact_subscription[Tickets3M] <= 2, 2, 3 )
+		dataType: int64
+		isHidden
+		lineageTag: 159bd85b-8a42-4e4c-b702-6b4c89e3a74d
+		summarizeBy: none
+
+	column 'Retention Month' = SWITCH ( fact_subscription[TenureMonths], 1, "M1", 3, "M3", 6, "M6", 12, "M12", 18, "M18", BLANK () )
+		dataType: string
+		lineageTag: 7d3632d0-bfc7-4320-b962-013a6ea54725
+		summarizeBy: none
+		sortByColumn: 'Retention Month No'
+
+	column 'Retention Month No' = IF ( fact_subscription[TenureMonths] IN { 1, 3, 6, 12, 18 }, fact_subscription[TenureMonths] )
+		dataType: int64
+		isHidden
+		lineageTag: 106ee661-5c2e-41da-9228-858e990e0d5a
+		summarizeBy: none
+
+	partition fact_subscription = m
+		mode: import
+		source = let Source = Csv.Document(File.Contents(DataFolder & "fact_subscription.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]), Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]), Blanks = Table.ReplaceValue(Promoted, "", null, Replacer.ReplaceValue, {"MonthStart", "PlanID", "MRR", "TenureMonths", "Tickets3M", "DaysLate", "Churned"}), Typed = Table.TransformColumnTypes(Blanks, {{"MonthStart", type date}, {"CustomerID", type text}, {"PlanID", Int64.Type}, {"MRR", type number}, {"TenureMonths", Int64.Type}, {"Tickets3M", Int64.Type}, {"DaysLate", Int64.Type}, {"Churned", Int64.Type}}, "en-US") in Typed
+
+	annotation PBI_ResultType = Table
+

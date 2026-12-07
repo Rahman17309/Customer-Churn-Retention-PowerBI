@@ -1,0 +1,42 @@
+table fact_tickets
+	lineageTag: 1e1a69e7-42be-46de-8315-4d41f1e6910f
+
+	column TicketID
+		dataType: string
+		lineageTag: 16a9580d-080f-45e4-b5c0-7db95125bea7
+		summarizeBy: none
+		sourceColumn: TicketID
+
+	column CustomerID
+		dataType: string
+		lineageTag: c2614ab6-0a07-465c-8e62-e1c8a66b0b8d
+		summarizeBy: none
+		sourceColumn: CustomerID
+
+	column TicketDate
+		dataType: dateTime
+		formatString: dd-mmm-yyyy
+		lineageTag: ffa2fda8-0985-442b-84de-2eef65e724f3
+		summarizeBy: none
+		sourceColumn: TicketDate
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Category
+		dataType: string
+		lineageTag: 31bdb196-871a-4bd1-a221-90097c2a171e
+		summarizeBy: none
+		sourceColumn: Category
+
+	column ResolutionHours
+		dataType: double
+		lineageTag: 768fd82f-a3ed-4c8e-98ac-557da566e9e5
+		summarizeBy: none
+		sourceColumn: ResolutionHours
+
+	partition fact_tickets = m
+		mode: import
+		source = let Source = Csv.Document(File.Contents(DataFolder & "fact_tickets.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]), Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]), Blanks = Table.ReplaceValue(Promoted, "", null, Replacer.ReplaceValue, {"TicketDate", "ResolutionHours"}), Typed = Table.TransformColumnTypes(Blanks, {{"TicketID", type text}, {"CustomerID", type text}, {"TicketDate", type date}, {"Category", type text}, {"ResolutionHours", type number}}, "en-US") in Typed
+
+	annotation PBI_ResultType = Table
+

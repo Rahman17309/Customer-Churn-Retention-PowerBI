@@ -1,0 +1,101 @@
+table dim_customer
+	lineageTag: ea107cc6-e3de-4a2f-8a6a-0ec56bb8545c
+
+	column CustomerID
+		dataType: string
+		lineageTag: 9fda67d5-2928-437d-891e-d7e68810f7e4
+		summarizeBy: none
+		sourceColumn: CustomerID
+
+	column SignupDate
+		dataType: dateTime
+		formatString: dd-mmm-yyyy
+		lineageTag: 8e71bacf-752c-4326-af6a-0aed4e0d7bce
+		summarizeBy: none
+		sourceColumn: SignupDate
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column City
+		dataType: string
+		lineageTag: e2f10a83-d49b-42e3-bef2-2eddc4b3dec9
+		summarizeBy: none
+		sourceColumn: City
+
+	column State
+		dataType: string
+		lineageTag: b9c89e62-faa9-4bff-898d-2a0fcfcf9f73
+		summarizeBy: none
+		sourceColumn: State
+
+	column Region
+		dataType: string
+		lineageTag: f835fd5a-3d18-42d3-9480-7b8e7ae7fa42
+		summarizeBy: none
+		sourceColumn: Region
+
+	column Contract
+		dataType: string
+		lineageTag: be73c20a-5f04-4792-bbee-2e2919db14f1
+		summarizeBy: none
+		sourceColumn: Contract
+		sortByColumn: ContractOrder
+
+	column PaymentMethod
+		dataType: string
+		lineageTag: 406c5a91-554e-4655-bedc-bf973980c05f
+		summarizeBy: none
+		sourceColumn: PaymentMethod
+
+	column AcquisitionChannel
+		dataType: string
+		lineageTag: c6ca83cc-3127-4207-9c32-872fd848b059
+		summarizeBy: none
+		sourceColumn: AcquisitionChannel
+
+	column Status
+		dataType: string
+		lineageTag: 027978c6-51fe-438d-b5b4-cae0da7b5991
+		summarizeBy: none
+		sourceColumn: Status
+
+	column ChurnDate
+		dataType: dateTime
+		formatString: dd-mmm-yyyy
+		lineageTag: c74bfd16-a1ed-4a44-8f03-f7772f1d0057
+		summarizeBy: none
+		sourceColumn: ChurnDate
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column ChurnReason
+		dataType: string
+		lineageTag: 98a0ef70-c219-436c-a44a-23b442e2f416
+		summarizeBy: none
+		sourceColumn: ChurnReason
+
+	column Cohort = IF ( dim_customer[SignupDate] < DATE ( 2024, 4, 1 ), "Before FY25", "FY" & RIGHT ( YEAR ( dim_customer[SignupDate] ) + IF ( MONTH ( dim_customer[SignupDate] ) >= 4, 1, 0 ), 2 ) & " Q" & ( INT ( MOD ( MONTH ( dim_customer[SignupDate] ) - 4, 12 ) / 3 ) + 1 ) )
+		dataType: string
+		lineageTag: 9151e945-7844-4983-b245-aba48708f356
+		summarizeBy: none
+		sortByColumn: 'Cohort Order'
+
+	column 'Cohort Order' = IF ( dim_customer[SignupDate] < DATE ( 2024, 4, 1 ), 0, ( YEAR ( dim_customer[SignupDate] ) + IF ( MONTH ( dim_customer[SignupDate] ) >= 4, 1, 0 ) ) * 10 + INT ( MOD ( MONTH ( dim_customer[SignupDate] ) - 4, 12 ) / 3 ) + 1 )
+		dataType: int64
+		isHidden
+		lineageTag: ea1c40d6-99bc-4994-8332-06706dd5fabc
+		summarizeBy: none
+
+	column ContractOrder
+		dataType: int64
+		isHidden
+		lineageTag: 9a579166-5339-4328-9899-1d3e37f3f88d
+		summarizeBy: none
+		sourceColumn: ContractOrder
+
+	partition dim_customer = m
+		mode: import
+		source = let Source = Csv.Document(File.Contents(DataFolder & "dim_customer.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]), Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]), Blanks = Table.ReplaceValue(Promoted, "", null, Replacer.ReplaceValue, {"SignupDate", "ChurnDate"}), Typed = Table.TransformColumnTypes(Blanks, {{"CustomerID", type text}, {"SignupDate", type date}, {"City", type text}, {"State", type text}, {"Region", type text}, {"Contract", type text}, {"PaymentMethod", type text}, {"AcquisitionChannel", type text}, {"Status", type text}, {"ChurnDate", type date}, {"ChurnReason", type text}}, "en-US"), Ordered = Table.AddColumn(Typed, "ContractOrder", each if [Contract] = "Month-to-Month" then 1 else if [Contract] = "Quarterly" then 2 else 3, Int64.Type) in Ordered
+
+	annotation PBI_ResultType = Table
+

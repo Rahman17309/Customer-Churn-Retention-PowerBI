@@ -1,0 +1,5 @@
+expression DataFolder = "C:\Users\Ethan\OneDrive\Dokumenty\PowerBI-Projects\03-Customer-Churn-Retention\data\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 1ff6734e-d3be-42df-b13e-66d4ada23244
+
+	annotation PBI_ResultType = Text
+

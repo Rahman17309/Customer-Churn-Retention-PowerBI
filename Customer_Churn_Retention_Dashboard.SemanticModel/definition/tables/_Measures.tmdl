@@ -1,0 +1,310 @@
+table _Measures
+	lineageTag: f8196b63-b7b9-43d5-b8b4-bfb770ded1ed
+
+	measure 'Subscriber Months' = COUNTROWS ( fact_subscription )
+		formatString: #,0;-#,0
+		displayFolder: 1 Subscribers
+		lineageTag: 969058d8-3214-430b-a165-2792bfb60e17
+
+	measure 'Opening Subscribers' = VAR m = MIN ( fact_subscription[MonthStart] ) RETURN CALCULATE ( COUNTROWS ( fact_subscription ), dim_date[Date] = m, fact_subscription[TenureMonths] > 0 )
+		formatString: #,0;-#,0
+		displayFolder: 1 Subscribers
+		lineageTag: 6227c93b-6782-4ff5-93ba-d41f1ef24ee5
+
+	measure 'Active Subscribers' = VAR m = MAX ( fact_subscription[MonthStart] ) RETURN CALCULATE ( COUNTROWS ( fact_subscription ), dim_date[Date] = m, fact_subscription[Churned] = 0 )
+		formatString: #,0;-#,0
+		displayFolder: 1 Subscribers
+		lineageTag: f89fbffb-af4a-47c9-af0a-398fcdea14cd
+
+	measure 'Active Subscribers PY' = CALCULATE ( [Active Subscribers], SAMEPERIODLASTYEAR ( dim_date[Date] ) )
+		formatString: #,0;-#,0
+		displayFolder: 1 Subscribers
+		lineageTag: 5a710ac0-9804-4a4b-b29e-55be35171d93
+
+	measure 'New Subscribers' = CALCULATE ( COUNTROWS ( fact_subscription ), fact_subscription[TenureMonths] = 0 )
+		formatString: #,0;-#,0
+		displayFolder: 1 Subscribers
+		lineageTag: 613beb23-263d-4a0e-86d7-c44529edfbc7
+
+	measure 'Churned Customers' = CALCULATE ( COUNTROWS ( fact_subscription ), fact_subscription[Churned] = 1 )
+		formatString: #,0;-#,0
+		displayFolder: 1 Subscribers
+		lineageTag: 85f53a33-ffb7-4bb4-bb05-50970568aab7
+
+	measure 'Net Adds' = [New Subscribers] - [Churned Customers]
+		formatString: +#,0;-#,0
+		displayFolder: 1 Subscribers
+		lineageTag: 0e0a0820-5ddb-477b-84f0-44cbc2f8de0c
+
+	measure 'Net Adds PY' = CALCULATE ( [Net Adds], SAMEPERIODLASTYEAR ( dim_date[Date] ) )
+		formatString: +#,0;-#,0
+		displayFolder: 1 Subscribers
+		lineageTag: cd02465c-54e3-4084-bb4c-467821b200df
+
+	measure 'New Subscribers PY' = CALCULATE ( [New Subscribers], SAMEPERIODLASTYEAR ( dim_date[Date] ) )
+		formatString: #,0;-#,0
+		displayFolder: 1 Subscribers
+		lineageTag: abc67244-0eb8-437b-b669-bf2309865708
+
+	measure 'Customers Lost (by cancel date)' = CALCULATE ( COUNTROWS ( dim_customer ), USERELATIONSHIP ( dim_customer[ChurnDate], dim_date[Date] ) )
+		formatString: #,0;-#,0
+		displayFolder: 1 Subscribers
+		lineageTag: 5be9182d-0baf-43b3-b55a-3445d15a78b0
+
+	measure 'Churn Rate %' = DIVIDE ( [Churned Customers], [Subscriber Months] )
+		formatString: 0.00%;-0.00%
+		displayFolder: 2 Churn
+		lineageTag: 12615da8-5e48-4525-beb7-bc78d11f8f4d
+
+	measure 'Churn Rate % PY' = CALCULATE ( [Churn Rate %], SAMEPERIODLASTYEAR ( dim_date[Date] ) )
+		formatString: 0.00%;-0.00%
+		displayFolder: 2 Churn
+		lineageTag: a2e5a369-109d-4110-ad69-570295ec7167
+
+	measure 'Churn Change (pts)' = IF ( NOT ISBLANK ( [Churn Rate % PY] ), ( [Churn Rate %] - [Churn Rate % PY] ) * 100 )
+		formatString: +0.00;-0.00
+		displayFolder: 2 Churn
+		lineageTag: cd2c7ff8-de6f-413b-b950-c3e370adbe84
+
+	measure 'Annualised Churn %' = IF ( NOT ISBLANK ( [Churn Rate %] ), 1 - ( 1 - [Churn Rate %] ) ^ 12 )
+		formatString: 0.0%;-0.0%
+		displayFolder: 2 Churn
+		lineageTag: e1089c8c-fda1-4549-b52c-31328338ca5a
+
+	measure 'Month-to-Month Churn %' = CALCULATE ( [Churn Rate %], dim_customer[Contract] = "Month-to-Month" )
+		formatString: 0.00%;-0.00%
+		displayFolder: 2 Churn
+		lineageTag: 8e07e8ad-db4d-4a26-be20-2d740722cd03
+
+	measure 'Annual Contract Churn %' = CALCULATE ( [Churn Rate %], dim_customer[Contract] = "Annual" )
+		formatString: 0.00%;-0.00%
+		displayFolder: 2 Churn
+		lineageTag: 87714b43-e8e6-4091-b739-db36309fcb4b
+
+	measure 'South M2M Churn %' = CALCULATE ( [Churn Rate %], dim_customer[Contract] = "Month-to-Month", dim_customer[Region] = "South" )
+		formatString: 0.00%;-0.00%
+		displayFolder: 2 Churn
+		lineageTag: 2f1422ab-8471-4665-a41d-31e1a57681dd
+
+	measure 'Early-Tenure Churn %' = CALCULATE ( [Churn Rate %], fact_subscription[TenureMonths] <= 2 )
+		formatString: 0.00%;-0.00%
+		displayFolder: 2 Churn
+		lineageTag: af536b5f-66b4-4c50-b1b1-ae4b71f6ddee
+
+	measure 'Established Churn %' = CALCULATE ( [Churn Rate %], fact_subscription[TenureMonths] >= 12 )
+		formatString: 0.00%;-0.00%
+		displayFolder: 2 Churn
+		lineageTag: d018a83b-5b59-472b-8e59-bf99f00e9b4f
+
+	measure 'High-Ticket Churn %' = CALCULATE ( [Churn Rate %], fact_subscription[Tickets3M] >= 3 )
+		formatString: 0.00%;-0.00%
+		displayFolder: 2 Churn
+		lineageTag: adf89341-d79a-42bd-bdd6-cdfdc4870d4e
+
+	measure 'No-Ticket Churn %' = CALCULATE ( [Churn Rate %], fact_subscription[Tickets3M] = 0 )
+		formatString: 0.00%;-0.00%
+		displayFolder: 2 Churn
+		lineageTag: ad69a3fb-2df4-48fc-af55-ebb1a91ca09b
+
+	measure 'High-Ticket Churn Multiple' = DIVIDE ( [High-Ticket Churn %], [No-Ticket Churn %] )
+		formatString: 0.0\x
+		displayFolder: 2 Churn
+		lineageTag: 67ba6f4e-0206-4df4-954e-1e8e68932732
+
+	measure 'Manual Pay Churn %' = CALCULATE ( [Churn Rate %], dim_customer[PaymentMethod] = "Manual (UPI/Cash)" )
+		formatString: 0.00%;-0.00%
+		displayFolder: 2 Churn
+		lineageTag: 9e079587-c521-4bc3-a30f-f1a79b79d7e1
+
+	measure 'Competitor Churn' = CALCULATE ( [Churned Customers], dim_customer[ChurnReason] = "Competitor offer" )
+		formatString: #,0;-#,0
+		displayFolder: 2 Churn
+		lineageTag: eaa65bd2-a3bf-4bb9-8c0e-46c0933672d0
+
+	measure 'Competitor Churn Share %' = DIVIDE ( [Competitor Churn], [Churned Customers] )
+		formatString: 0.0%;-0.0%
+		displayFolder: 2 Churn
+		lineageTag: 14e0593c-d687-41dc-bc69-2a8805f99a94
+
+	measure 'Churned Customers PY' = CALCULATE ( [Churned Customers], SAMEPERIODLASTYEAR ( dim_date[Date] ) )
+		formatString: #,0;-#,0
+		displayFolder: 2 Churn
+		lineageTag: c181dc01-8b1d-47a4-84a5-ac5b24036f88
+
+	measure 'Subscription Revenue' = SUM ( fact_subscription[MRR] )
+		formatString: \₹#,0;-\₹#,0
+		displayFolder: 3 Revenue
+		lineageTag: 7556dd29-34bb-471c-b94a-044e6a3661f7
+
+	measure 'Subscription Revenue PY' = CALCULATE ( [Subscription Revenue], SAMEPERIODLASTYEAR ( dim_date[Date] ) )
+		formatString: \₹#,0;-\₹#,0
+		displayFolder: 3 Revenue
+		lineageTag: 6171071d-40de-4d79-84a2-e9bb510230cb
+
+	measure 'Revenue YoY %' = DIVIDE ( [Subscription Revenue] - [Subscription Revenue PY], [Subscription Revenue PY] )
+		formatString: 0.0%;-0.0%
+		displayFolder: 3 Revenue
+		lineageTag: 7023646f-89d5-422f-bfa6-9d29f5e8e69d
+
+	measure 'Closing MRR' = VAR m = MAX ( fact_subscription[MonthStart] ) RETURN CALCULATE ( SUM ( fact_subscription[MRR] ), dim_date[Date] = m, fact_subscription[Churned] = 0 )
+		formatString: \₹#,0;-\₹#,0
+		displayFolder: 3 Revenue
+		lineageTag: 4a9e1d21-9551-4032-b85b-48df91cef719
+
+	measure ARPU = DIVIDE ( [Subscription Revenue], [Subscriber Months] )
+		formatString: \₹#,0
+		displayFolder: 3 Revenue
+		lineageTag: 512c6aa1-af50-4e50-885e-a35d5abbade3
+
+	measure 'MRR Lost to Churn' = CALCULATE ( SUM ( fact_subscription[MRR] ), fact_subscription[Churned] = 1 )
+		formatString: \₹#,0;-\₹#,0
+		displayFolder: 3 Revenue
+		lineageTag: 2273cc5c-dbba-4150-bf27-ef35ef5a65e7
+
+	measure 'Annual Revenue Lost to Churn' = [MRR Lost to Churn] * 12
+		formatString: \₹#,0;-\₹#,0
+		displayFolder: 3 Revenue
+		lineageTag: e306404c-906f-421a-aaed-3fc4ad3d2d22
+
+	measure 'Annual Revenue Lost PY' = CALCULATE ( [Annual Revenue Lost to Churn], SAMEPERIODLASTYEAR ( dim_date[Date] ) )
+		formatString: \₹#,0;-\₹#,0
+		displayFolder: 3 Revenue
+		lineageTag: 24975fcf-4bc2-40e8-b436-5539e6024596
+
+	measure 'Gross Margin % (assumed)' = 0.6
+		formatString: 0.0%;-0.0%
+		displayFolder: 3 Revenue
+		lineageTag: 6260ab7c-c038-455d-8ba7-821a8a7cd714
+
+	measure 'Customer Lifetime (months)' = DIVIDE ( 1, [Churn Rate %] )
+		formatString: 0.0
+		displayFolder: 3 Revenue
+		lineageTag: 67ef7648-ba03-42ec-8063-25e318480ef8
+
+	measure CLV = DIVIDE ( [ARPU] * [Gross Margin % (assumed)], [Churn Rate %] )
+		formatString: \₹#,0
+		displayFolder: 3 Revenue
+		lineageTag: 190dec3a-3375-465d-9a26-f9c8dafdb030
+
+	measure 'CLV PY' = CALCULATE ( [CLV], SAMEPERIODLASTYEAR ( dim_date[Date] ) )
+		formatString: \₹#,0
+		displayFolder: 3 Revenue
+		lineageTag: eeb9c6d2-2e46-4358-8414-595a29357722
+
+	measure 'Cohort Size' = COUNTROWS ( dim_customer )
+		formatString: #,0;-#,0
+		displayFolder: 4 Cohorts
+		lineageTag: ff5898a4-2916-4464-891e-c84be1dc554a
+
+	measure 'Cohort Retention %' = VAR n = SELECTEDVALUE ( fact_subscription[Retention Month No] ) VAR lastM = CALCULATE ( MAX ( fact_subscription[MonthStart] ), REMOVEFILTERS () ) VAR lastSignup = MAX ( dim_customer[SignupDate] ) VAR still = CALCULATE ( DISTINCTCOUNT ( fact_subscription[CustomerID] ), REMOVEFILTERS ( dim_date ) ) RETURN IF ( ISBLANK ( n ) || SELECTEDVALUE ( dim_customer[Cohort] ) = "Before FY25" || EOMONTH ( lastSignup, n - 1 ) + 1 > lastM, BLANK (), DIVIDE ( still, [Cohort Size] ) )
+		formatString: 0.0%;-0.0%
+		displayFolder: 4 Cohorts
+		lineageTag: 872f8b41-3638-45fa-a56f-38e4068b65cb
+
+	measure 'Latest Month' = CALCULATE ( MAX ( fact_subscription[MonthStart] ), REMOVEFILTERS ( dim_customer ), REMOVEFILTERS ( dim_plan ) )
+		formatString: dd-mmm-yyyy
+		displayFolder: 5 At-Risk
+		lineageTag: 41336690-548f-4f75-9e07-beb48865f7e5
+
+	measure 'Risk Score' = VAR m = [Latest Month] VAR r = CALCULATETABLE ( fact_subscription, dim_date[Date] = m, fact_subscription[Churned] = 0 ) RETURN IF ( NOT ISEMPTY ( r ), VAR ten = MAXX ( r, fact_subscription[TenureMonths] ) VAR t3 = MAXX ( r, fact_subscription[Tickets3M] ) VAR late = MAXX ( r, fact_subscription[DaysLate] ) VAR con = SELECTEDVALUE ( dim_customer[Contract] ) VAR pay = SELECTEDVALUE ( dim_customer[PaymentMethod] ) VAR reg = SELECTEDVALUE ( dim_customer[Region] ) RETURN IF ( con = "Month-to-Month", 30, IF ( con = "Quarterly", 10, 0 ) ) + IF ( ten <= 5, 20, 0 ) + IF ( t3 >= 3, 20, IF ( t3 >= 1, 10, 0 ) ) + IF ( pay = "Manual (UPI/Cash)", 10, 0 ) + IF ( late > 0, 10, 0 ) + IF ( reg = "South" && con = "Month-to-Month", 10, 0 ) )
+		formatString: 0
+		displayFolder: 5 At-Risk
+		lineageTag: 6a9a389b-d66f-4a31-9afa-a2e3a08b0fa9
+
+	measure 'Current MRR' = VAR lm = [Latest Month] RETURN CALCULATE ( SUM ( fact_subscription[MRR] ), dim_date[Date] = lm, fact_subscription[Churned] = 0 )
+		formatString: \₹#,0;-\₹#,0
+		displayFolder: 5 At-Risk
+		lineageTag: 2674c8c1-a930-492d-9449-e5e78a1650c1
+
+	measure 'At-Risk Customers' = VAR lm = [Latest Month] RETURN COUNTROWS ( FILTER ( CALCULATETABLE ( VALUES ( dim_customer[CustomerID] ), TREATAS ( CALCULATETABLE ( VALUES ( fact_subscription[CustomerID] ), dim_date[Date] = lm, fact_subscription[Churned] = 0 ), dim_customer[CustomerID] ) ), [Risk Score] >= 60 ) )
+		formatString: #,0;-#,0
+		displayFolder: 5 At-Risk
+		lineageTag: f03e1400-f983-474a-a0e6-ba6a29824719
+
+	measure 'MRR at Risk' = VAR lm = [Latest Month] RETURN SUMX ( FILTER ( CALCULATETABLE ( VALUES ( dim_customer[CustomerID] ), TREATAS ( CALCULATETABLE ( VALUES ( fact_subscription[CustomerID] ), dim_date[Date] = lm, fact_subscription[Churned] = 0 ), dim_customer[CustomerID] ) ), [Risk Score] >= 60 ), [Current MRR] )
+		formatString: \₹#,0;-\₹#,0
+		displayFolder: 5 At-Risk
+		lineageTag: dfa1d37a-a405-490d-8d55-7eb520e76ce4
+
+	measure 'Annual Revenue at Risk' = [MRR at Risk] * 12
+		formatString: \₹#,0;-\₹#,0
+		displayFolder: 5 At-Risk
+		lineageTag: 00391fae-46fd-44b8-be66-0f9b7cb1deed
+
+	measure 'At-Risk Share %' = VAR lm = [Latest Month] RETURN DIVIDE ( [At-Risk Customers], COUNTROWS ( CALCULATETABLE ( VALUES ( dim_customer[CustomerID] ), TREATAS ( CALCULATETABLE ( VALUES ( fact_subscription[CustomerID] ), dim_date[Date] = lm, fact_subscription[Churned] = 0 ), dim_customer[CustomerID] ) ) ) )
+		formatString: 0.0%;-0.0%
+		displayFolder: 5 At-Risk
+		lineageTag: fe1af102-5c6e-41d4-894a-0780b7ed2aa2
+
+	measure 'AR Score' = VAR s = [Risk Score] RETURN IF ( s >= 60, s )
+		formatString: 0
+		displayFolder: 5 At-Risk
+		lineageTag: 5f172d33-5f7f-406e-b9ed-ae5e48ecdf08
+
+	measure 'AR Monthly Bill' = IF ( [Risk Score] >= 60, [Current MRR] )
+		formatString: \₹#,0
+		displayFolder: 5 At-Risk
+		lineageTag: c083cf89-98ab-4bba-9768-cc3abb5dfce3
+
+	measure 'AR Tenure (months)' = VAR lm = [Latest Month] RETURN IF ( [Risk Score] >= 60, CALCULATE ( MAX ( fact_subscription[TenureMonths] ), dim_date[Date] = lm ) )
+		formatString: 0
+		displayFolder: 5 At-Risk
+		lineageTag: 9d41f550-6708-4592-8a29-fc46995677cc
+
+	measure 'AR Tickets (3 months)' = VAR lm = [Latest Month] RETURN IF ( [Risk Score] >= 60, CALCULATE ( MAX ( fact_subscription[Tickets3M] ), dim_date[Date] = lm ) + 0 )
+		formatString: 0
+		displayFolder: 5 At-Risk
+		lineageTag: 45fc6d61-6450-4d58-8cfe-883c3bdbaf6f
+
+	measure Tickets = COUNTROWS ( fact_tickets )
+		formatString: #,0;-#,0
+		displayFolder: 6 Support
+		lineageTag: d5af6b03-584b-4073-b546-5f8516223e5c
+
+	measure 'Tickets per 100 Subscribers' = DIVIDE ( [Tickets], [Subscriber Months] ) * 100
+		formatString: 0.0
+		displayFolder: 6 Support
+		lineageTag: b160ee4f-907d-4a16-9924-3ab42ed685a5
+
+	measure 'Avg Resolution Hours' = AVERAGE ( fact_tickets[ResolutionHours] )
+		formatString: 0.0
+		displayFolder: 6 Support
+		lineageTag: 549823f1-d32f-4d26-bdaf-554b49c6cda9
+
+	measure 'Subscription Revenue Cr' = DIVIDE ( [Subscription Revenue], 1e7 )
+		formatString: \₹0.00\ \C\r;-\₹0.00\ \C\r
+		displayFolder: 7 Cards
+		lineageTag: d51c20b5-862b-458f-9734-a911d7241fe2
+
+	measure 'Annual Revenue Lost Cr' = DIVIDE ( [Annual Revenue Lost to Churn], 1e7 )
+		formatString: \₹0.00\ \C\r;-\₹0.00\ \C\r
+		displayFolder: 7 Cards
+		lineageTag: 6ec89e30-d96f-49e5-88f4-f6e33de60959
+
+	measure 'Annual Revenue Lost L' = DIVIDE ( [Annual Revenue Lost to Churn], 1e5 )
+		formatString: \₹0.0\ \L;-\₹0.0\ \L
+		displayFolder: 7 Cards
+		lineageTag: 0c1f5481-9268-44fd-a432-4dce1a77821c
+
+	measure 'Annual Revenue at Risk L' = DIVIDE ( [Annual Revenue at Risk], 1e5 )
+		formatString: \₹0.0\ \L;-\₹0.0\ \L
+		displayFolder: 7 Cards
+		lineageTag: adbd9022-c3a3-414a-9060-6715bb8e362e
+
+	measure 'Closing MRR L' = DIVIDE ( [Closing MRR], 1e5 )
+		formatString: \₹0.0\ \L;-\₹0.0\ \L
+		displayFolder: 7 Cards
+		lineageTag: 6a8b186a-f370-4a1b-a030-032f1689471f
+
+	column Dummy
+		dataType: int64
+		isHidden
+		lineageTag: 6d5404a6-353d-411e-809c-ac2be72075cb
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Dummy]
+
+	partition _Measures = calculated
+		mode: import
+		source = ROW ( "Dummy", 1 )
+

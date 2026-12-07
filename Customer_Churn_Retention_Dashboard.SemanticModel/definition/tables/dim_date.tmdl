@@ -1,0 +1,98 @@
+table dim_date
+	lineageTag: 35c15cbf-423c-4d6c-a57c-9397840ca898
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: dd-mmm-yyyy
+		lineageTag: 5b56b7fa-a49e-4708-8a73-724a9b56ee93
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Date]
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: 47751baa-52c5-4679-b533-aa4a8f029532
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Year]
+
+	column 'Month No'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 60162929-d89e-49a7-82d2-06fa71d1a19c
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Month No]
+
+	column Month
+		dataType: string
+		lineageTag: 9710e930-0091-4f0d-a71d-595d7fcf933b
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Month]
+		sortByColumn: 'Fiscal Month No'
+
+	column Month-Year
+		dataType: string
+		lineageTag: 1034c832-defd-4a96-85cc-623a2814f95f
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Month-Year]
+		sortByColumn: YearMonth
+
+	column 'Fiscal Year'
+		dataType: string
+		lineageTag: bcc67ca4-c7e0-4bac-acdc-57d63dfa1b70
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Fiscal Year]
+
+	column 'Fiscal Month No'
+		dataType: int64
+		formatString: 0
+		lineageTag: 3297e960-7433-4235-99c6-4d823ffa75d4
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Fiscal Month No]
+
+	column 'Fiscal Quarter'
+		dataType: string
+		lineageTag: e6ae1ff6-a41d-4f60-9753-37d97f07c773
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Fiscal Quarter]
+
+	column 'FY Quarter'
+		dataType: string
+		lineageTag: a53685e9-4f9b-4300-97d7-ca3d63579fcf
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [FY Quarter]
+		sortByColumn: 'FY Quarter Order'
+
+	column 'FY Quarter Order'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 36a386d2-cc73-42bb-ab4f-55e653dd765d
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [FY Quarter Order]
+
+	column YearMonth
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 17b9b788-5a0c-495c-91cd-782351ba3de5
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [YearMonth]
+
+	partition dim_date = calculated
+		mode: import
+		source = ADDCOLUMNS ( CALENDAR ( DATE ( 2024, 4, 1 ), DATE ( 2026, 3, 31 ) ), "Year", YEAR ( [Date] ), "Month No", MONTH ( [Date] ), "Month", FORMAT ( [Date], "MMM" ), "Month-Year", FORMAT ( [Date], "MMM-YY" ), "Fiscal Year", "FY" & ( YEAR ( [Date] ) + IF ( MONTH ( [Date] ) >= 4, 1, 0 ) ), "Fiscal Month No", MOD ( MONTH ( [Date] ) - 4, 12 ) + 1, "Fiscal Quarter", "Q" & ( INT ( MOD ( MONTH ( [Date] ) - 4, 12 ) / 3 ) + 1 ), "FY Quarter", "FY" & RIGHT ( YEAR ( [Date] ) + IF ( MONTH ( [Date] ) >= 4, 1, 0 ), 2 ) & " Q" & ( INT ( MOD ( MONTH ( [Date] ) - 4, 12 ) / 3 ) + 1 ), "FY Quarter Order", ( YEAR ( [Date] ) + IF ( MONTH ( [Date] ) >= 4, 1, 0 ) ) * 10 + INT ( MOD ( MONTH ( [Date] ) - 4, 12 ) / 3 ) + 1, "YearMonth", YEAR ( [Date] ) * 100 + MONTH ( [Date] ) )
+

@@ -1,0 +1,175 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "b5c6220c712af7ce0391",
+  "position": {
+    "x": 1256,
+    "y": 668,
+    "z": 34,
+    "height": 388,
+    "width": 640,
+    "tabOrder": 34
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "💡 Key insights (FY26 vs FY25)",
+                    "textStyle": {
+                      "fontSize": "14pt",
+                      "color": "#7C3AED",
+                      "fontFamily": "Segoe UI",
+                      "fontWeight": "bold"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "• Sign-ups rose 18% to 11,843, but customers lost rose 70% to 8,004, so net adds fell 28% to 3,839.",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "color": "#1F1147",
+                      "fontFamily": "Segoe UI"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "• Monthly churn rose from 2.13% to 2.86% (29% a year). Revenue lost to churn is now ₹7.33 Cr a year, up from ₹4.28 Cr.",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "color": "#1F1147",
+                      "fontFamily": "Segoe UI"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "• Month-to-month plans churn 5.87% a month against 0.89% on annual plans, and their share of new sign-ups jumped from 40% to 62%.",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "color": "#1F1147",
+                      "fontFamily": "Segoe UI"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "• South month-to-month churn hit 9.47% after a rival launched in Bengaluru, Hyderabad and Chennai in July 2025. 'Competitor offer' is now 30% of all churn (11% last year).",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "color": "#1F1147",
+                      "fontFamily": "Segoe UI"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "• The first 3 months churn at 8.06%, four times the 1.90% of customers past their first year.",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "color": "#1F1147",
+                      "fontFamily": "Segoe UI"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#EFE9FF'"
+                    }
+                  }
+                }
+              }
+            },
+            "transparency": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "radius": {
+              "expr": {
+                "Literal": {
+                  "Value": "10D"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#EFE9FF'"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

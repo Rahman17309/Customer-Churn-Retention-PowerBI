@@ -1,0 +1,199 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "name": "5e9113974fad64657378",
+  "position": {
+    "x": 1280,
+    "y": 668,
+    "z": 33,
+    "height": 388,
+    "width": 616,
+    "tabOrder": 33
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "🎯 How the risk score works (0-100)",
+                    "textStyle": {
+                      "fontSize": "14pt",
+                      "color": "#F43F5E",
+                      "fontFamily": "Segoe UI",
+                      "fontWeight": "bold"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "• +30 month-to-month contract (+10 quarterly)",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "color": "#1F1147",
+                      "fontFamily": "Segoe UI"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "• +20 tenure under 6 months",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "color": "#1F1147",
+                      "fontFamily": "Segoe UI"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "• +20 for 3+ support tickets in the last 3 months (+10 for 1-2)",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "color": "#1F1147",
+                      "fontFamily": "Segoe UI"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "• +10 manual payment, +10 paid late last month",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "color": "#1F1147",
+                      "fontFamily": "Segoe UI"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "• +10 South month-to-month (rival offer zone)",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "color": "#1F1147",
+                      "fontFamily": "Segoe UI"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "• Back-test: customers scoring 60+ in Dec 2025 churned at 23.2% over the next 3 months, against 5.7% for everyone else (4.1x).",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "color": "#1F1147",
+                      "fontFamily": "Segoe UI"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "• The cohort grid ignores the Fiscal Year slicer, so every sign-up quarter shows its full history.",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "color": "#1F1147",
+                      "fontFamily": "Segoe UI"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FFF1F3'"
+                    }
+                  }
+                }
+              }
+            },
+            "transparency": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "radius": {
+              "expr": {
+                "Literal": {
+                  "Value": "10D"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FFF1F3'"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}
